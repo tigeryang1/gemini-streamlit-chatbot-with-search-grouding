@@ -8,6 +8,39 @@ def normalize_model_name(model_name: str) -> str:
     return MODEL_NAME_ALIASES.get(model_name, model_name)
 
 
+def stringify_response_content(content) -> str:
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str):
+                text = item.strip()
+                if text:
+                    parts.append(text)
+                continue
+
+            if isinstance(item, dict):
+                text = item.get("text")
+                if isinstance(text, str) and text.strip():
+                    parts.append(text.strip())
+                    continue
+
+            text_attr = getattr(item, "text", None)
+            if isinstance(text_attr, str) and text_attr.strip():
+                parts.append(text_attr.strip())
+
+        if parts:
+            return "\n\n".join(parts)
+
+    text_attr = getattr(content, "text", None)
+    if isinstance(text_attr, str) and text_attr.strip():
+        return text_attr.strip()
+
+    return str(content)
+
+
 def build_llm(model_name: str, temperature: float):
     from langchain_google_genai import ChatGoogleGenerativeAI
 

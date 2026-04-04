@@ -18,6 +18,7 @@ from llm import (
     is_model_limit_error,
     normalize_model_name,
     parse_model_chain,
+    stringify_response_content,
 )
 from ui import render_history, render_model_panel, sidebar
 
@@ -79,7 +80,7 @@ def main() -> None:
             st.session_state.grounding_queries = []
             st.session_state.grounding_sources = []
             st.session_state.grounding_failovers = []
-            answer = response.content if isinstance(response.content, str) else str(response.content)
+            answer = stringify_response_content(response.content)
     except Exception as exc:
         st.session_state.last_model = ""
         st.session_state.model_failovers = []
